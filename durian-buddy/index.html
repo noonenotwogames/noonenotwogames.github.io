@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Durian Buddy</title>
+<meta name="claude:search" content="A cosy self-care companion game. A small spiky durian character lives beside a tree that grows from seed to fruit as you do one tiny daily task such as breathing, stretching or drinking water. The durian grows up over your visits and gives small gifts: encouraging lines and short heart-warming stories, some retold from Buddhist teachings. Has a mood check-in, a memory jar and a permanent orchard, in English, Traditional and Simplified Chinese. Virtual pet, habit tracker, wellness game.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffdf6b,#15301f);--ink:light-dark(#17361f,#fdf3cf);--card:light-dark(#fffbea,#214430);--soft:light-dark(#f3c93b,#2f5b40);--go:light-dark(#1f7a3d,#ffd23f);--on:light-dark(#fff,#17361f);--mut:light-dark(#4d5f3c,#c3d4b4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Baloo 2","PingFang HK","PingFang SC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px;border-radius:14px;padding:6px 14px;touch-action:manipulation}
+:focus-visible{outline:3px solid #e2572b;outline-offset:2px}
+h2{font-size:21px;line-height:1.15;margin:0 0 10px;font-weight:700}p{margin:0}
+.go{background:var(--go);color:var(--on);font-weight:700}
+.quiet{background:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.app{height:100%;display:grid;grid-template:minmax(290px,47%) minmax(0,1fr) auto/minmax(0,1fr)}
+.scene{position:relative;overflow:hidden;background:#8fd3e8;color:#17361f}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;inset:10px 12px auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h1{font-size:20px;line-height:1;margin:0;background:#fffbea;border-radius:99px;padding:12px 16px}
+.lang{display:flex;background:#fffbea;border-radius:99px;padding:0 4px}
+.lang button{padding:4px 10px;min-width:40px;border-radius:99px}.lang [aria-pressed=true]{background:#ffd23f;font-weight:700}
+#say{position:absolute;left:12px;top:66px;width:min(62%,330px);background:#fffbea;border-radius:20px;padding:10px 15px;line-height:1.3}
+#say::after{content:"";position:absolute;left:56px;bottom:-11px;border:12px solid transparent;border-top-color:#fffbea;border-bottom:0}
+.grow{position:absolute;inset:auto 12px 10px;background:#fffbea;border-radius:16px;padding:7px 14px 9px;display:flex;gap:12px;align-items:center}
+.grow div:first-child{flex:1}.grow p{font-size:14px;line-height:1.3}
+.bar{height:9px;border-radius:9px;background:#dfe6c0;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#1f7a3d;border-radius:9px;transition:width .6s}
+.grow button{background:#e2572b;color:#fff;font-weight:700;flex:none}
+#pet{cursor:pointer}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.hop{animation:hop .7s ease-out}
+@keyframes bob{50%{transform:scale(1.025,.97)}}
+@keyframes hop{30%{transform:translateY(-34px) rotate(-5deg)}60%{transform:translateY(0) scale(1.08,.9)}}
+.eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.sway{animation:sway 6s ease-in-out infinite;transform-origin:285px 318px}
+@keyframes sway{50%{transform:rotate(1.2deg)}}
+.drop{opacity:0;animation:fall 1s ease-in forwards}@keyframes fall{from{transform:translateY(-110px);opacity:1}80%{opacity:1}to{transform:translateY(20px);opacity:0}}
+.roll{animation:roll 1.1s ease-in-out;transform-box:fill-box;transform-origin:50% 60%}@keyframes roll{to{transform:rotate(360deg)}}
+.arm{transform-origin:43px 6px}.wave .arm{animation:wave .45s ease-in-out 5 alternate}@keyframes wave{to{transform:rotate(-62deg)}}
+.play{animation:play 2.4s ease-in-out forwards}@keyframes play{0%{transform:translate(0,-60px);opacity:0}15%{opacity:1}50%{transform:translate(26px,-14px) rotate(60deg)}85%{opacity:1}100%{transform:translate(-14px,10px) rotate(-50deg);opacity:0}}
+#gift{cursor:pointer}.nod{animation:bob 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+</style>
+<div class="app">
+<section class="scene" aria-label="Orchard">
+<svg id="art" viewBox="0 32 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#6cc4e6"/><stop id="s2" offset="1" stop-color="#e9f6c9"/></linearGradient>
+<clipPath id="cb"><ellipse cx="0" cy="0" rx="46" ry="43"/></clipPath>
+</defs>
+<rect x="-400" y="-400" width="1200" height="800" fill="url(#sky)"/>
+<g id="orb"></g>
+<path id="h1" d="M-400 270Q-250 190-90 240T140 212T340 236T620 200T800 250V400H-400Z"/>
+<path id="h2" d="M-400 300Q-200 235 0 274T230 262T470 268T800 262V400H-400Z"/>
+<g id="far"></g>
+<path id="h3" d="M-400 330Q-120 292 110 306T420 304T800 316V440H-400Z"/>
+<g id="tree"></g><g id="pet"></g><g id="gift"></g><g id="fx"></g>
+</svg>
+<div class="top"><h1 id="ttl">Durian Buddy</h1><div class="lang" id="lang" role="group" aria-label="Language"><button data-l="0">EN</button><button data-l="1">繁</button><button data-l="2">简</button></div></div>
+<p id="say" role="status"></p>
+<div class="grow"><div><p id="gt"></p><div class="bar"><i id="gb"></i></div></div><button id="pick" hidden></button></div>
+</section>
+<style>
+main{overflow-y:auto;padding:16px max(16px,4vw) 24px}
+main section+section{margin-top:22px}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.moods button{padding:6px 2px;background:var(--card);font-size:14px;line-height:1.2;border-radius:16px}
+.moods svg{display:block;width:42px;margin:0 auto 3px}
+.moods [aria-pressed=true]{background:var(--go);color:var(--on);font-weight:700}
+#care{margin-top:10px;background:var(--card);border-radius:16px;padding:12px 14px}#care button{margin-top:8px}
+.task{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px 10px 10px 14px;margin-bottom:8px}
+.task div{flex:1;line-height:1.25}.task b{font-weight:700}.task small{display:block;font-size:14px;color:var(--mut)}
+.task .go,.task .ok{flex:none;min-width:76px}.task.did{background:transparent;box-shadow:inset 0 0 0 2px var(--soft)}
+.ok{background:var(--soft);font-weight:700}
+.task .sw{flex:none;padding:0;width:44px}.sw svg{width:22px;display:block;margin:auto}
+.giftbar{display:flex;align-items:center;gap:12px;background:#e2572b;color:#fff;border-radius:18px;padding:10px 10px 10px 16px;margin:0 0 8px;line-height:1.25;font-weight:700}.giftbar span{flex:1}.giftbar button{background:#fffbea;color:#17361f;font-weight:700;flex:none}
+.big{padding:16px 14px 16px 18px;border-radius:22px}.big b{font-size:20px}
+.tick{flex:none;width:40px;height:40px;border-radius:50%;background:var(--go);padding:9px}.tick path{stroke:var(--on)}
+.oops{flex:none;font-size:14px;text-decoration:underline;padding:4px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;font-weight:700}
+.quote{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:8px;font-size:18px;line-height:1.35}.tale{display:block;width:100%;text-align:start;background:var(--go);color:var(--on);border-radius:18px;padding:14px 16px;margin-bottom:8px;font-size:18px;font-weight:700}
+.star{flex:none;padding:0;width:44px}.star svg{width:26px;display:block;margin:auto}
+#paper{background:#fffbea;color:#17361f;border-radius:20px;padding:22px 20px;margin:0 0 14px}#paper p{font-size:18px;line-height:1.6;margin:0 0 12px}#paper .q{font-size:27px;line-height:1.35;font-weight:700;text-align:center;margin:14px 0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:14px}
+.week svg{width:32px;max-width:100%;display:block;margin:2px auto}
+.week i{display:block;width:32px;height:32px;border-radius:50%;margin:2px auto;box-shadow:inset 0 0 0 2px var(--soft)}
+.jar{display:block;width:min(300px,84%);margin:0 auto 6px}
+.note{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:8px 6px 8px 14px;margin-bottom:8px}.note p{flex:1;overflow-wrap:anywhere;line-height:1.3}.note small{display:block;color:var(--mut);font-size:14px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.kinds div{background:var(--card);border-radius:18px;padding:12px;text-align:center;line-height:1.25}.kinds svg{width:84px}.kinds b{display:block}.kinds small{font-size:14px;color:var(--mut)}
+.kinds .no{background:transparent;box-shadow:inset 0 0 0 2px var(--soft)}.no svg{opacity:.28}
+.foot{margin-top:22px;font-size:14px;color:var(--mut)}.foot button{text-decoration:underline;padding:6px 0;font-size:14px;color:var(--ink)}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);font-size:15px;padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+nav button{padding:4px;min-height:48px}nav [aria-current=page]{background:#ffd23f;color:#17361f;font-weight:700}
+@media(min-width:860px){.app{grid-template:minmax(0,1fr) auto/minmax(0,1.15fr) minmax(380px,1fr)}.scene{grid-row:1/3}main{padding:24px 32px}#say{font-size:18px}}
+</style>
+<main id="main"></main>
+<nav id="nav" aria-label="Pages"></nav>
+</div>
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:26px;width:min(430px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
+dialog::backdrop{background:#0b1f12b0}
+#sh{padding:20px}#sh h2{font-size:25px}#sh p{margin-bottom:12px}
+#sh input,#sh textarea{width:100%;border:2px solid var(--soft);background:var(--card);border-radius:14px;padding:10px 12px;min-height:46px;margin:4px 0 10px}
+#sh .row{display:flex;gap:8px;flex-wrap:wrap}#sh .row button{flex:1}
+#br{display:block;width:min(270px,80%);margin:0 auto;overflow:visible}#br g{transform-box:fill-box;transform-origin:center}
+#cue{text-align:center;font-size:27px;font-weight:700;line-height:1.2;min-height:66px}#left{text-align:center}
+.set{display:grid;gap:8px}.set button{width:100%}
+</style>
+<dialog id="dlg" aria-labelledby="dh"><div id="sh"></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='durianbuddy.v1';let S,view='today',stop=()=>{};
+const rnd=a=>a[Math.random()*a.length|0];
+/* ---------- words: [English, 繁體, 简体] ---------- */
+const T={
+title:['Durian Buddy','榴槤小夥伴','榴莲小伙伴'],today:['Today','今天','今天'],gifts:['Gifts','錦囊','锦囊'],jar:['Jar','回憶罐','回忆罐'],orch:['Orchard','果園','果园'],more:['More','更多','更多'],
+how:['How are you feeling?','你現在感覺怎樣？','你现在感觉怎样？'],small:['One small thing','今天一件小事','今天一件小事'],extra:['A little more, if you like','想多做一點？隨你喜歡','想多做一点？随你喜欢'],oops:['Tapped by mistake','按錯了','按错了'],
+start:['Start','開始','开始'],done:['Done','完成','完成'],did:['Undo','取消','取消'],yes:['Done, well done','完成了，做得好','完成了，做得好'],swap:['Swap this task','換一件','换一件'],
+gbar:['{b} has a small gift for you','{b}有一份小禮物給你','{b}有一份小礼物给你'],gopen:['Open','打開','打开'],gq:['A line for you','送你一句話','送你一句话'],gs:['A little story','送你一個小故事','送你一个小故事'],gkeep:['Keep it','好好收起來','好好收起来'],giT:['Gifts from your buddy','小夥伴送你的錦囊','小伙伴送你的锦囊'],giE:['Nothing here yet. Visit and do one small thing, and your buddy will bring you a line or a story.','這裏還是空的。來坐坐、做一件小事，小夥伴就會送你一句話或一個故事。','这里还是空的。来坐坐、做一件小事，小伙伴就会送你一句话或一个故事。'],giS:['Stories','小故事','小故事'],giQ:['Lines','金句','金句'],age:['{a} · visit {n}','{a} · 第 {n} 次見面','{a} · 第 {n} 次见面'],star:['Let my buddy mention this','讓小夥伴提起這件事','让小伙伴提起这件事'],starP:['Star a note and your buddy may mention it another day. Notes without a star stay private.','加了星的紙條，小夥伴改天可能會提起。沒加星的，它不會說。','加了星的纸条，小伙伴改天可能会提起。没加星的，它不会说。'],cb:['You starred “{x}”. I kept you the sunny spot.','你標記了「{x}」。有太陽的位置留給你。','你标记了「{x}」。有太阳的位置留给你。'],bon:['Buddhist wisdom in gifts: on','禮物包含佛理：開','礼物包含佛理：开'],boff:['Buddhist wisdom in gifts: off','禮物包含佛理：關','礼物包含佛理：关'],askT:['One small question','問你一件小事','问你一件小事'],askP:['Now and then, would you like a gift from Buddhist wisdom, such as a short story? You can change this any time under More.','想偶爾收到佛理小故事嗎？隨時可以在「更多」更改。','想偶尔收到佛理小故事吗？随时可以在「更多」更改。'],askY:['Yes, now and then','好，偶爾送我','好，偶尔送我'],askN:['Not for now','暫時不用','暂时不用'],sit:['You do not have to do anything today. I will sit here with you.','今天什麼都不用做。我在這裏陪你坐一會兒。','今天什么都不用做。我在这里陪你坐一会儿。'],hear:['I would like to hear a line','想聽一句話','想听一句话'],
+rep:['Trial report','試玩報告','试玩报告'],repP:['Helping to test? Copy this and send it to the person who invited you. It holds only visit days, never your moods or notes.','正在幫忙試玩？複製這段文字，傳給邀請你的人。裏面只有見面日子，沒有你的心情和紙條。','正在帮忙试玩？复制这段文字，发给邀请你的人。里面只有见面日子，没有你的心情和纸条。'],copy:['Copy report','複製報告','复制报告'],copied:['Copied','已複製','已复制'],copyF:['Press and hold the text to copy it','請長按上面的文字來複製','请长按上面的文字来复制'],wis:['Buddhist wisdom','佛理','佛理'],src:['Retold from: {x}','取材自{x}，重新講述','取材自{x}，重新讲述'],cbon:['Mention starred notes: on','提起加星的紙條：開','提起加星的纸条：开'],cboff:['Mention starred notes: off','提起加星的紙條：關','提起加星的纸条：关'],none:['Nothing today, and that is fine','今天沒有，也沒關係','今天没有，也没关系'],back:['You are back. The shade is still yours.','你回來了。樹蔭還是你的。','你回来了。树荫还是你的。'],quiet:['No questions today. Sit with me a bit.','今天不問問題。陪我坐一會兒。','今天不问问题。陪我坐一会儿。'],week:['Your week','這一週','这一周'],pick:['Pick fruit','採收榴槤','采收榴莲'],ready:['Your durian is ripe!','榴槤成熟了！','榴莲成熟了！'],
+togo:['{n} drops to the next stage','再要 {n} 滴露水就長大','再要 {n} 滴露水就长大'],
+jarT:['Memory jar','回憶罐','回忆罐'],jarE:['Your jar is empty. Write down good things and they will be kept here for a rainy day.','罐子還是空的。寫下開心的事，留待下雨天再看。','罐子还是空的。写下开心的事，留待下雨天再看。'],add:['Add a memory','放一張紙條','放一张纸条'],draw:['Read me one','抽一張看看','抽一张看看'],del:['Remove','刪除','删除'],
+orT:['Durians you have grown','你種出的榴槤','你种出的榴莲'],orS:['Each full-grown tree gives you a new variety.','每棵長成的樹，都會結出一個新品種。','每棵长成的树，都会结出一个新品种。'],notyet:['Not grown yet','尚未種出','尚未种出'],
+close:['Close','關閉','关闭'],save:['Save to jar','放進罐子','放进罐子'],
+brT:['Breathe with me','跟我一起呼吸','跟我一起呼吸'],in:['Breathe in…','吸氣…','吸气…'],out:['Breathe out…','呼氣…','呼气…'],round:['Round {n} of 3','第 {n} 次，共 3 次','第 {n} 次，共 3 次'],
+nice:['Well done','做得好','做得好'],brP:['Breathe gently. Stop if you feel dizzy.','輕輕呼吸就好，覺得頭暈就停下來。','轻轻呼吸就好，觉得头晕就停下来。'],
+gdT:['One good thing','一件好事','一件好事'],gdP:['A warm drink, a kind word, a song. Tiny things count.','一杯熱飲、一句好話、一首歌，再小也算。','一杯热饮、一句好话、一首歌，再小也算。'],gdH:['Something good','一件好事','一件好事'],
+stT:['Slow stretch','慢慢伸展','慢慢伸展'],stP:['Go only as far as feels comfortable.','舒服就好，不要勉強。','舒服就好，不要勉强。'],
+helpT:['When it feels like too much','當你覺得撐不住','当你觉得撑不住'],
+helpP:['Durian Buddy is a game, not medical care. Please reach a real person: someone you trust, or a helpline.','榴槤小夥伴是遊戲，不是醫療服務。請找一個真人談談：你信任的人，或求助熱線。','榴莲小伙伴是游戏，不是医疗服务。请找一个真人谈谈：你信任的人，或求助热线。'],
+helpH:['Hong Kong: 18111, Mental Health Support Hotline, 24 hours','香港：18111 情緒通精神健康支援熱線（24 小時）','香港：18111 情绪通精神健康支援热线（24 小时）'],helpO:['Other places: findahelpline.com','其他地區：findahelpline.com','其他地区：findahelpline.com'],helpE:['If you are in danger now, call your local emergency number (999 in Hong Kong).','如有即時危險，請致電當地緊急電話（香港 999）。','如有即时危险，请致电当地紧急电话（香港 999）。'],
+helpB:['Find someone to talk to','找人談談','找人谈谈'],foot:['A game for small daily care, not medical care.','這是陪你照顧自己的遊戲，不是醫療服務。','这是陪你照顾自己的游戏，不是医疗服务。'],
+name:['Your buddy\'s name','小夥伴的名字','小伙伴的名字'],snd:['Sound: on','聲音：開','声音：开'],mute:['Sound: off','聲音：關','声音：关'],next:['Testing: jump to tomorrow','測試用：跳到明天','测试用：跳到明天'],reset:['Start over','重新開始','重新开始'],sure:['Tap again to erase everything','再按一次會清除全部','再按一次会清除全部'],keep:['Everything stays in this browser only.','所有內容只存放在這個瀏覽器。','所有内容只存放在这个浏览器。'],
+got:['You grew a {v}!','你種出了{v}！','你种出了{v}！'],again:['Plant a new seed','種下新種子','种下新种子'],mem:['A memory from {d}','{d} 的回憶','{d} 的回忆']};
+const t=(k,o={})=>{let s=(Array.isArray(k)?k:T[k])[S.l];for(const i in o)s=s.replace('{'+i+'}',o[i]);return s};
+const STAGE=[['Seed','種子','种子'],['Sprout','小芽','小芽'],['Sapling','樹苗','树苗'],['Young tree','小樹','小树'],['In flower','開花中','开花中'],['Fruit!','結果了！','结果了！']],NEED=[0,3,8,14,20,26];
+const MOOD=[['Great','很好','很好'],['Good','不錯','不错'],['Okay','還好','还好'],['Low','低落','低落'],['Awful','很難受','很难受']],MC=['#ffc21a','#b7d84b','#8fd0c4','#8fb0dc','#b79ad6'];
+const REPLY=[
+[['Yay! Tell the jar about it so you can read it later.','太好了！寫進罐子，以後再看。','太好了！写进罐子，以后再看。'],['I can feel it from here. My spikes are tingling!','我也感受到了，刺都豎起來了！','我也感受到了，刺都竖起来了！']],
+[['Good is good. Let\'s keep it gentle.','不錯就很好，慢慢來。','不错就很好，慢慢来。'],['A nice day for growing a little.','今天很適合長高一點點。','今天很适合长高一点点。']],
+[['Okay is a real answer. Pick just one small thing.','「還好」也是答案。挑一件小事就夠。','「还好」也是答案。挑一件小事就够。'],['Some days are plain rice days. That\'s fine.','有些日子像白飯，平平淡淡也很好。','有些日子像白饭，平平淡淡也很好。']],
+[['Thanks for telling me. Want to take three slow breaths together?','謝謝你告訴我。一起慢慢呼吸三次好嗎？','谢谢你告诉我。一起慢慢呼吸三次好吗？'],['Rainy days water the roots. I\'ll sit here with you.','下雨天也在滋潤樹根。我在這裏陪你。','下雨天也在滋润树根。我在这里陪你。']],
+[['I\'m sorry it\'s this heavy. You don\'t have to do any tasks today.','今天這麼難受，辛苦你了。什麼都不做也可以。','今天这么难受，辛苦你了。什么都不做也可以。']]];
+const HI=[['Hello! Tap me any time.','你好！隨時可以點我。','你好！随时可以点我。'],['Prickly outside, soft inside. Same as most people.','外面有刺，裏面很軟，其實人也一樣。','外面有刺，里面很软，其实人也一样。'],['No rush. Durians take months to ripen.','不用急，榴槤也要幾個月才成熟。','不用急，榴莲也要几个月才成熟。'],['Hee hee, careful with the spikes!','嘻嘻，小心我的刺！','嘻嘻，小心我的刺！'],['Did you drop your shoulders? Try it now.','肩膀放鬆了嗎？現在試試。','肩膀放松了吗？现在试试。'],['One small thing counts as a good day.','做到一件小事，就算好的一天。','做到一件小事，就算好的一天。'],['I like it when you visit.','你來看我，我很高興。','你来看我，我很高兴。'],['Missed a day? The tree waited for you.','漏了一天？小樹有等你。','漏了一天？小树有等你。'],['Unclench your jaw. There you go.','牙關鬆一鬆，對了。','牙关松一松，对了。'],['The wind smells like durian today. Lucky us.','今天的風有榴槤香，真幸運。','今天的风有榴莲香，真幸运。']];
+const YAY=[['The tree felt that!','小樹感覺到了！','小树感觉到了！'],['Fresh dew for the roots. Thank you!','樹根喝到露水了，謝謝！','树根喝到露水了，谢谢！'],['Look, it grew a tiny bit.','看，它長高了一點點。','看，它长高了一点点。'],['That was kind to yourself.','你對自己很好呢。','你对自己很好呢。']];
+/* id:[points, activity?, title, detail] */
+const TASK={
+breathe:[2,1,['Three slow breaths','三次慢呼吸','三次慢呼吸'],['Half a minute','半分鐘','半分钟']],
+good:[2,1,['Write one good thing','寫一件好事','写一件好事'],['Goes into your jar','會放進回憶罐','会放进回忆罐']],
+stretch:[2,1,['Slow stretch','慢慢伸展','慢慢伸展'],['1 minute, guided','1 分鐘，有指引','1 分钟，有指引']],
+water:[1,0,['Drink some water','喝點水','喝点水'],['The tree will have some too','小樹也一起喝','小树也一起喝']],
+walk:[1,0,['Walk for five minutes','散步五分鐘','散步五分钟'],['Around the room is fine','在家裏走走也可以','在家里走走也可以']],
+kind:[1,0,['Message someone you like','傳訊息給喜歡的人','发信息给喜欢的人'],['A simple hello will do','一句問候就好','一句问候就好']],
+tidy:[1,0,['Tidy one small spot','整理一個小角落','整理一个小角落'],['A drawer, a desk corner','一個抽屜、桌子一角','一个抽屉、桌子一角']],
+song:[1,0,['Play one song you love','聽一首喜歡的歌','听一首喜欢的歌'],['Only listen, nothing else','只聽歌，不做別的','只听歌，不做别的']],
+sky:[1,0,['Look at the sky','看看天空','看看天空'],['Find one shape in the clouds','在雲裏找一個形狀','在云里找一个形状']],
+rest:[1,0,['Put the phone away early','早點放下手機','早点放下手机'],['Before you go to bed','睡覺之前','睡觉之前']]};
+const POOL=['breathe','good','sky','stretch','water','kind','walk','song','tidy','rest'];
+const AGE=[['Baby','寶寶','宝宝'],['Child','小朋友','小朋友'],['Spiky teen','少年','少年'],['Grown-up','大人','大人'],['Elder','長老','长老']],AT=[0,5,15,30,60],SIZE=[.62,.75,.88,1,1],THORN=[.05,.1,.2,.17,.17];
+/* first seven visits: [animation, line] */
+const FIRST=[['hop',['Hello! I am new here too.','你好！我也是剛來的。','你好！我也是刚来的。']],['wave',['It is you! I practised waving.','是你！我練習了揮手。','是你！我练习了挥手。']],['hop',['Look, my thorns are coming in! Very scary, right?','看，我的刺長出來了！很可怕吧？','看，我的刺长出来了！很可怕吧？']],['leaf',['A leaf! It is mine now.','一片葉子！現在是我的了。','一片叶子！现在是我的了。']],['hop',['I got bigger. Did you notice?','我長大了一點，你看得出嗎？','我长大了一点，你看得出吗？']],['roll',['Watch this. I can roll!','看好了，我會打滾！','看好了，我会打滚！']],['wave',['Seven visits! I hung up flags for you.','第七次見面！我為你掛了彩旗。','第七次见面！我为你挂了彩旗。']]];
+/* original lines; the ones in KIND1 also suit a hard day */
+const LINE=[['You can take a step while still afraid. No need to wait until the fear is gone.','害怕，也可以走一步。不用等到不怕才開始。','害怕，也可以走一步。不用等到不怕才开始。'],['Something smells wonderful today. Do not worry, it is me, not you.','今天有點香。別擔心，是我，不是你。','今天有点香。别担心，是我，不是你。'],['Rest is not stopping. It is growing roots.','休息不是停下，是在長根。','休息不是停下，是在长根。'],['No tree says sorry for growing slowly.','沒有一棵樹，會因為長得慢而道歉。','没有一棵树，会因为长得慢而道歉。'],['The road behind you already shows you are stronger than you thought.','以前走過的路，已經證明你比想像中堅強。','以前走过的路，已经证明你比想像中坚强。'],['No fruit yet does not mean the flowers were wasted.','果實還沒來，不代表花白開了。','果实还没来，不代表花白开了。'],['Getting through today is already something.','把今天過完，已經很了不起。','把今天过完，已经很了不起。'],['You can be strong and still ask for help.','你可以很堅強，也可以請人幫忙。','你可以很坚强，也可以请人帮忙。'],['Until the rain stops, find somewhere to sit.','雨停之前，先找個地方坐一坐。','雨停之前，先找个地方坐一坐。'],['A ripe durian falls by itself. If you are standing under the tree, wear a helmet.','成熟的榴槤會自己掉下來。站在樹下的話，記得戴頭盔。','成熟的榴莲会自己掉下来。站在树下的话，记得戴头盔。'],['Speak to yourself gently. You are always listening.','對自己說話溫柔一點，因為你一直都聽得見。','对自己说话温柔一点，因为你一直都听得见。'],['Not today does not mean not ever. When you have the strength, try once more.','今天做不到，不代表以後做不到。有力氣時，再試一次。','今天做不到，不代表以后做不到。有力气时，再试一次。'],['You smell like nobody else. Do not fade for anyone.','你的味道與眾不同，不用為了誰變淡。','你的味道与众不同，不用为了谁变淡。'],['You do not have to push tomorrow\'s sun up today.','明天的太陽，不用你今天去推。','明天的太阳，不用你今天去推。'],['I am covered in thorns and people still queue to buy me. What are you afraid of?','我全身都是刺，也有人排隊買我。你怕什麼？','我全身都是刺，也有人排队买我。你怕什么？'],['Just do five minutes. Many big things began that way.','先做五分鐘就好。很多大事，都是這樣開始的。','先做五分钟就好。很多大事，都是这样开始的。'],
+["No weather stays for ever. Hard days pass through too.", "沒有一種天氣會永遠停留，難過的日子也會走過去。", "没有一种天气会永远停留，难过的日子也会走过去。", ["Impermanence", "無常", "无常"]],
+["Yesterday has set, tomorrow has not risen. Today is enough to live well.", "昨天已經落幕，明天還沒開始。好好過今天，就夠了。", "昨天已经落幕，明天还没开始。好好过今天，就够了。", ["The present", "當下", "当下"]],
+["It is all right if you cannot let go yet. Just loosen your hands for a while.","放不下也沒關係。累了，先把手鬆開一會兒。","放不下也没关系。累了，先把手松开一会儿。", ["Letting go", "放下", "放下"]],
+["Kindness for all beings includes you.", "慈悲眾生，也包括你自己。", "慈悲众生，也包括你自己。", ["Compassion", "慈悲", "慈悲"]],
+["Too tight, the string snaps. Too loose, no sound. Have a snack first, then play on.","弦太緊會斷，太鬆沒聲音。先吃個點心，再彈下去。","弦太紧会断，太松没声音。先吃个点心，再弹下去。", ["The middle way", "中道", "中道"]],
+["You need not have more first. What you have now counts too.","不用先擁有更多，你現在有的，也算數。","不用先拥有更多，你现在有的，也算数。", ["Contentment", "知足", "知足"]],
+["One candle lights another and loses nothing.", "一支蠟燭點亮另一支，自己的光不會變少。", "一支蜡烛点亮另一支，自己的光不会变少。", ["Giving", "布施", "布施"]],
+["Muddy water clears when you let it rest. So does the mind.", "濁水靜下來，自然會清。心也一樣。", "浊水静下来，自然会清。心也一样。", ["Patience", "忍耐", "忍耐"]],
+["A seed does not ask when it will flower. It sprouts first.","種子不問什麼時候開花，它先發芽。","种子不问什么时候开花，它先发芽。", ["Causes and conditions", "因緣", "因缘"]],
+["One breath in, one breath out. You have come home.", "一呼一吸之間，你已經回到自己身邊。", "一呼一吸之间，你已经回到自己身边。", ["Mindfulness", "正念", "正念"]],
+["One drop is small, but it really did fall. That is enough for today.","一滴水很少，但它真的落下來了。今天這樣就夠了。","一滴水很少，但它真的落下来了。今天这样就够了。", ["Steady effort", "精進", "精进"]],
+["Everything changes, so hard problems can loosen too. Give yours a little push.","一切都會變，所以難題也會鬆動。試着輕輕推一推。","一切都会变，所以难题也会松动。试着轻轻推一推。", ["Impermanence", "無常", "无常"]],
+["The lotus comes out of mud too. This stretch of road is not all of you.","蓮花也是從泥裏長出來的。現在這一段，不是你的全部。","莲花也是从泥里长出来的。现在这一段，不是你的全部。", ["Mindfulness", "正念", "正念"]],
+["A kind word costs little and warms two people.", "一句好話，溫暖的是兩個人：聽的人和說的人。", "一句好话，温暖的是两个人：听的人和说的人。", ["Compassion", "慈悲", "慈悲"]]],SOFT=[2,6,7,8,10,13,16,19,23,25],B1=16,B2=7,FUN=[1,9,14,20],BOLD=[0,4,11,12,15,22,24,27],mood=i=>FUN.includes(i)?2:BOLD.includes(i)?1:0;
+const TALE=[
+[['The slow seed','慢種子','慢种子'],['A farmer planted ten seeds. Nine came up. Every morning he watered the tenth patch of bare soil anyway.|“Why bother?” asked his neighbour. “It is late, not lost,” he said.|In the third month a small green tip appeared. When the big storm came, it was the one that stood firm. While nobody could see it, it had been growing down.','農夫種下十顆種子，九顆都發芽了。剩下的那塊泥土光禿禿的，他每天早上還是照樣澆水。|鄰居問：「何必呢？」他說：「它只是遲，不是沒有。」|第三個月，泥土裏冒出一點綠。後來大風雨來了，站得最穩的就是它。原來沒有人看見的時候，它一直在往下長。','农夫种下十颗种子，九颗都发芽了。剩下的那块泥土光秃秃的，他每天早上还是照样浇水。|邻居问：「何必呢？」他说：「它只是迟，不是没有。」|第三个月，泥土里冒出一点绿。后来大风雨来了，站得最稳的就是它。原来没有人看见的时候，它一直在往下长。']],
+[['The durian nobody hugged','沒有人抱的榴槤','没有人抱的榴莲'],['At the fruit stall, people patted the mangoes and squeezed the pears. Nobody touched the durian.|“It is my thorns,” he sighed. Then a little girl came with a thick towel. She wrapped him up and carried him home in both arms.|“You brought a towel?” he whispered. “Of course,” she said. “I came for you.” The right person does not mind being careful.','水果檔裏，人人都摸摸芒果、捏捏雪梨，就是沒有人碰榴槤。|他嘆氣：「都怪我的刺。」這時來了一個小女孩，拿着一條厚毛巾，把他包好，雙手抱着回家。|他小聲問：「你帶了毛巾？」她說：「當然，我是專程來找你的。」對的人，不介意小心一點。','水果摊里，人人都摸摸芒果、捏捏雪梨，就是没有人碰榴莲。|他叹气：「都怪我的刺。」这时来了一个小女孩，拿着一条厚毛巾，把他包好，双手抱着回家。|他小声问：「你带了毛巾？」她说：「当然，我是专程来找你的。」对的人，不介意小心一点。']],
+[['The night flower','夜裏開的花','夜里开的花'],['Durian flowers open in the evening, when most of the garden is asleep.|“What a pity,” said the hibiscus. “Nobody sees you.” The durian flower only smiled and opened a little wider.|At midnight the bats arrived, thirsty and grateful, and carried her pollen from tree to tree. Months later the branches were heavy with fruit. Some good things simply happen on a different clock.','榴槤花在傍晚開放，那時花園大多已經睡了。|大紅花說：「真可惜，沒有人看見你。」榴槤花只是笑笑，把花瓣再張開一點。|半夜，蝙蝠來了，又渴又感激，帶着花粉飛過一棵又一棵樹。幾個月後，枝頭掛滿果實。有些好事，只是走在另一個時鐘上。','榴莲花在傍晚开放，那时花园大多已经睡了。|大红花说：「真可惜，没有人看见你。」榴莲花只是笑笑，把花瓣再张开一点。|半夜，蝙蝠来了，又渴又感激，带着花粉飞过一棵又一棵树。几个月后，枝头挂满果实。有些好事，只是走在另一个时钟上。']],
+[['Two cups of tea','兩杯茶','两杯茶'],['Every afternoon Uncle Fook poured two cups of tea outside his shop, though he drank alone.|One rainy day a delivery man stopped under the roof, soaked and silent. Uncle Fook pushed the second cup across. They did not talk much.|The next week the man came back with buns. “Who was the cup for, before me?” he asked. “For whoever needed it,” said Uncle Fook. “You were just the first to stop.”','福伯每天下午都在店門外倒兩杯茶，雖然只有他一個人喝。|有一天下雨，一個送貨的男人躲到簷下，全身濕透，一句話也沒說。福伯把第二杯推過去。兩人沒有多談。|隔了一星期，那人帶着包子回來，問：「在我之前，那杯茶是留給誰的？」福伯說：「留給需要的人。你只是第一個停下來的。」','福伯每天下午都在店门外倒两杯茶，虽然只有他一个人喝。|有一天下雨，一个送货的男人躲到檐下，全身湿透，一句话也没说。福伯把第二杯推过去。两人没有多谈。|隔了一星期，那人带着包子回来，问：「在我之前，那杯茶是留给谁的？」福伯说：「留给需要的人。你只是第一个停下来的。」']],
+[['The year without fruit','沒有果實的一年','没有果实的一年'],['One year the oldest tree in the orchard gave nothing at all. A visitor said, “Time to cut it down.”|The grandmother shook her head. She put a chair in its shade and shelled beans there all summer. Children slept there. A bird built a nest.|The next year the fruit came back. “I would have kept it anyway,” she said. “It was never only about the fruit.”','有一年，果園裏最老的樹一顆果也沒有結。客人說：「該砍掉了。」|婆婆搖搖頭。她在樹蔭下放了一張椅子，整個夏天坐在那裏剝豆。孩子在樹下睡午覺，小鳥在樹上築了巢。|第二年，果實回來了。婆婆說：「就算沒有，我也會留着它。它的好，從來不只是果實。」','有一年，果园里最老的树一颗果也没有结。客人说：「该砍掉了。」|婆婆摇摇头。她在树荫下放了一张椅子，整个夏天坐在那里剥豆。孩子在树下睡午觉，小鸟在树上筑了巢。|第二年，果实回来了。婆婆说：「就算没有，我也会留着它。它的好，从来不只是果实。」']],
+[['The lamp on the stairs','樓梯上的燈','楼梯上的灯'],['The light on the third floor had been broken for weeks. Everyone complained. Everyone climbed in the dark.|One evening a small lamp appeared on the step, with a note: “Mind your feet.” A few days later someone added a plant. Then a stool for tired knees.|Nobody ever learned who put the lamp there. But from then on, neighbours who had never spoken began to say good evening.','三樓的燈壞了幾個星期。人人都抱怨，人人都摸黑上樓。|一天晚上，梯級上多了一盞小燈，旁邊有張紙條：「小心腳步。」過了幾天，有人放了一盆植物，又有人放了一張小凳，讓膝蓋累的人歇一歇。|始終沒有人知道燈是誰放的。只是從那時起，從不說話的鄰居，開始互相說晚安。','三楼的灯坏了几个星期。人人都抱怨，人人都摸黑上楼。|一天晚上，梯级上多了一盏小灯，旁边有张纸条：「小心脚步。」过了几天，有人放了一盆植物，又有人放了一张小凳，让膝盖累的人歇一歇。|始终没有人知道灯是谁放的。只是从那时起，从不说话的邻居，开始互相说晚安。']],
+[['The heavy basket','很重的籃子','很重的篮子'],['A boy carried a full basket down the hill, too proud to rest. Halfway, his arms shook.|An old picker sat beside the path. “Put it down for a minute,” he said. “The fruit will not mind.” The boy sat. The wind was cool. He had not noticed the view before.|When he lifted the basket again, it weighed the same. He did not.','男孩提着滿滿一籃果實下山，好勝，不肯休息。走到一半，手臂都在發抖。|路邊坐着一個老果農，說：「放下一會兒吧，果子不會介意。」男孩坐下來。風很涼，原來這裏的風景這麼好，他一直沒有留意。|再提起籃子時，籃子還是一樣重，他卻輕鬆多了。','男孩提着满满一篮果实下山，好胜，不肯休息。走到一半，手臂都在发抖。|路边坐着一个老果农，说：「放下一会儿吧，果子不会介意。」男孩坐下来。风很凉，原来这里的风景这么好，他一直没有留意。|再提起篮子时，篮子还是一样重，他却轻松多了。']],
+[["The second arrow", "第二支箭", "第二支箭"], ["The Buddha once asked: if a person is struck by an arrow, does it hurt? Of course. And if a second arrow strikes the same place? It hurts far more.|The first arrow is what life brings: a loss, a mistake, a bad day. The second comes when, already hurting, we scold ourselves too: “It is all my fault. I am no good.”|We cannot dodge every first arrow. And you need not put the second one down today. Just notice it. I will sit with you a while. When you are ready, we will walk on together.", "佛陀曾經問：一個人中了一箭，痛不痛？當然痛。如果同一個地方再中一箭呢？那就更痛了。|第一支箭，是生活帶來的：失去、犯錯、不順心的一天。第二支箭，是痛的時候，我們又罵自己一句：「都怪我，我真沒用。」|第一支箭未必躲得過，第二支箭也不用今天就放下。先看見它就好，我陪你坐一會兒。等你準備好，我們再一起向前走。", "佛陀曾经问：一个人中了一箭，痛不痛？当然痛。如果同一个地方再中一箭呢？那就更痛了。|第一支箭，是生活带来的：失去、犯错、不顺心的一天。第二支箭，是痛的时候，我们又骂自己一句：「都怪我，我真没用。」|第一支箭未必躲得过，第二支箭也不用今天就放下。先看见它就好，我陪你坐一会儿。等你准备好，我们再一起向前走。"], ["Samyukta Agama", "《雜阿含經》", "《杂阿含经》"]],
+[["Tuning the strings", "調琴", "调琴"], ["A monk named Sona practised so hard that he wore himself out. He thought of giving up.|The Buddha knew he used to play the lute. “When the strings were too tight, was the sound good?” “No.” “Too loose?” “No.” “And when they were just right?” “Beautiful.”|“Effort is like that,” said the Buddha. If you are tired today, you have not failed. You only need to loosen the string a little, and then play on.", "有一位修行人叫二十億耳，他太過用功，累得想放棄。|佛陀知道他以前會彈琴，就問：「弦太緊，聲音好聽嗎？」「不好聽。」「太鬆呢？」「也不好聽。」「不緊不鬆呢？」「很動聽。」|佛陀說：「努力也是這樣。」今天覺得累，不代表你失敗了，只是弦要放鬆一點。調好了，再彈下去。", "有一位修行人叫二十亿耳，他太过用功，累得想放弃。|佛陀知道他以前会弹琴，就问：「弦太紧，声音好听吗？」「不好听。」「太松呢？」「也不好听。」「不紧不松呢？」「很动听。」|佛陀说：「努力也是这样。」今天觉得累，不代表你失败了，只是弦要放松一点。调好了，再弹下去。"], ["Samyukta Agama", "《雜阿含經》", "《杂阿含经》"]],
+[["One small lamp", "貧女的一盞燈", "贫女的一盏灯"], ["Nanda was very poor. When the whole city offered lamps to the Buddha, she begged all day and could buy only a little oil.|She lit one small lamp and made a sincere wish. By dawn the grand lamps had burned out. Hers was still shining.|You may feel that what you can give is small. But something done with your whole heart has a light of its own.", "難陀是一個很窮的女子。全城的人都為佛陀點燈，她乞討了一整天，只買得起一點點油。|她點起一盞小燈，誠心許下願望。天快亮時，華麗的燈都熄了，只有她那一盞還亮着。|你也許覺得自己能做的很少。但用心做的小事，自有它的光。", "难陀是一个很穷的女子。全城的人都为佛陀点灯，她乞讨了一整天，只买得起一点点油。|她点起一盏小灯，诚心许下愿望。天快亮时，华丽的灯都熄了，只有她那一盏还亮着。|你也许觉得自己能做的很少。但用心做的小事，自有它的光。"], ["Sutra of the Wise and the Foolish", "《賢愚經》", "《贤愚经》"]],
+[["The man with the broom", "掃地的人", "扫地的人"], ["Cudapanthaka could not remember even one verse. People laughed, and he stood at the gate and cried.|The Buddha gave him a broom and a few simple words: “Sweep the dust, clear the dirt.” He swept and repeated them, day after day.|One day he understood: the dust to clear was also in the heart. The slowest student had found his way. Slow is all right. Your own road will still take you there.", "周利槃陀伽連一句偈語都記不住，被人取笑，站在門口哭。|佛陀給他一把掃帚，教他幾個字：「掃塵，除垢。」他一邊掃地，一邊唸，日復一日。|有一天他忽然明白：要掃的，還有心裏的塵。學得最慢的人，也找到了自己的路。慢一點沒關係，你的路，一樣會到。", "周利槃陀伽连一句偈语都记不住，被人取笑，站在门口哭。|佛陀给他一把扫帚，教他几个字：「扫尘，除垢。」他一边扫地，一边念，日复一日。|有一天他忽然明白：要扫的，还有心里的尘。学得最慢的人，也找到了自己的路。慢一点没关系，你的路，一样会到。"], ["The story of the disciple Cudapanthaka", "佛弟子周利槃陀伽的故事", "佛弟子周利槃陀伽的故事"]],
+[["The little parrot", "鸚鵡救火", "鹦鹉救火"], ["A forest caught fire. A small parrot flew to the river, wet her wings, and shook the drops over the flames. Again and again.|“How can a few drops put out such a fire?” she was asked. “Perhaps they cannot,” she said. “But this forest was good to me. I will do what I can.”|Heaven was moved, and rain came down. You need not solve everything alone. Do your few drops. They matter more than you think.", "森林起火了。一隻小鸚鵡飛到河邊，沾濕翅膀，把水珠灑在火上，來來回回，飛了一次又一次。|有人問：「幾滴水，怎麼救得了大火？」牠說：「也許救不了。但這片森林待我很好，我能做多少，就做多少。」|上天被牠感動，降下大雨。你不用一個人解決所有事。做好你那幾滴水，它比你想的更有力量。", "森林起火了。一只小鹦鹉飞到河边，沾湿翅膀，把水珠洒在火上，来来回回，飞了一次又一次。|有人问：「几滴水，怎么救得了大火？」它说：「也许救不了。但这片森林待我很好，我能做多少，就做多少。」|上天被它感动，降下大雨。你不用一个人解决所有事。做好你那几滴水，它比你想的更有力量。"], ["A Buddhist parable", "佛教譬喻故事", "佛教譬喻故事"]],
+[["The raft", "過河的木筏", "过河的木筏"], ["A traveller reached a wide river with no bridge. He tied branches into a raft and paddled safely across.|“This raft saved me,” he thought. “Should I carry it on my head for ever?” The Buddha said: thank it, set it down, and walk on.|Some habits, some worries, once helped you through. You may thank them now. The road ahead is easier with lighter shoulders.", "旅人來到一條大河，沒有橋。他用樹枝紮成木筏，平安划到對岸。|他想：「木筏救了我，我是不是該一直把它頂在頭上？」佛陀說：謝謝它，放下它，繼續走。|有些習慣，有些擔心，曾經幫你渡過難關。現在可以謝謝它們了。肩膀輕了，前面的路會更好走。", "旅人来到一条大河，没有桥。他用树枝扎成木筏，平安划到对岸。|他想：「木筏救了我，我是不是该一直把它顶在头上？」佛陀说：谢谢它，放下它，继续走。|有些习惯，有些担心，曾经帮你渡过难关。现在可以谢谢它们了。肩膀轻了，前面的路会更好走。"], ["Madhyama Agama", "《中阿含經》", "《中阿含经》"]],
+[["The gift nobody took", "沒有收下的禮物", "没有收下的礼物"], ["A young man came and shouted insults at the Buddha. The Buddha listened quietly, then asked: “If you serve food to guests and they do not take it, whose is it?”|“Still mine,” said the man.|“In the same way,” said the Buddha, “I do not take your harsh words.” When someone is unkind to you, you need not carry it home. Your peace is worth keeping.", "一個年輕人跑來大聲責罵佛陀。佛陀靜靜聽完，問他：「你請客人吃飯，客人沒有吃，食物是誰的？」|年輕人說：「還是我的。」|佛陀說：「同樣，你這些難聽的話，我沒有收下。」別人的惡言，你不用帶回家。你心裏的平靜，值得好好守護。", "一个年轻人跑来大声责骂佛陀。佛陀静静听完，问他：「你请客人吃饭，客人没有吃，食物是谁的？」|年轻人说：「还是我的。」|佛陀说：「同样，你这些难听的话，我没有收下。」别人的恶言，你不用带回家。你心里的平静，值得好好守护。"], ["Samyukta Agama", "《雜阿含經》", "《杂阿含经》"]]];
+const POSE=[['Roll your shoulders back slowly','肩膀慢慢向後轉','肩膀慢慢向后转'],['Reach both arms up','雙手向上伸','双手向上伸'],['Tilt your head left, then right','頭向左傾，再向右','头向左倾，再向右'],['Shake out your hands','甩甩雙手','甩甩双手']];
+/* name, flesh colour, husk, note */
+const KIND=[[['Musang King','貓山王','猫山王'],'#f7b50c','#7d9b35',['Rich and bittersweet','濃郁，甘中帶苦','浓郁，甘中带苦']],[['D24','D24 蘇丹','D24 苏丹'],'#fbe58a','#6f8f3a',['Creamy, a little bitter','綿滑，微微甘苦','绵滑，微微甘苦']],[['Black Thorn','黑刺','黑刺'],'#f58a1f','#8c8f45',['Orange, sweet and smooth','橙色果肉，香甜細滑','橙色果肉，香甜细滑']],[['Red Prawn','紅蝦','红虾'],'#f0733c','#9a9040',['Reddish and very sweet','果肉橙紅，非常甜','果肉橙红，非常甜']],[['Golden Phoenix','金鳳','金凤'],'#fdf0b0','#87a33c',['Small, pale and bitter','果小色淺，帶苦味','果小色浅，带苦味']],[['XO','XO','XO'],'#f9e39a','#6d8a45',['Bitter, with a tipsy aroma','偏苦，帶酒香','偏苦，带酒香']],[['Tekka','竹腳','竹脚'],'#f6d74a','#7b8f2f',['Yellow, bittersweet','黃肉，甘苦交織','黄肉，甘苦交织']],[['Hor Lor','葫蘆','葫芦'],'#f8dc6a','#90a04a',['Named after its gourd shape','因外形像葫蘆而得名','因外形像葫芦而得名']]];
+/* ---------- drawing ---------- */
+const spike=(rx,ry,n,d)=>{let p='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,k=i%2?1:1+d;p+=(i?'L':'M')+(Math.cos(a)*rx*k).toFixed(1)+' '+(Math.sin(a)*ry*k).toFixed(1)}return p+'Z'};
+const thorns=(c,a)=>a.map(([x,y])=>`<path d="M${x-5} ${y+4}L${x} ${y-6}L${x+5} ${y+4}Z" fill="${c}"/>`).join('');
+const FACE={happy:'M-9 11Q0 22 9 11Z',calm:'M-6 13Q0 18 6 13',wow:'M-5 14a5 6 0 1 0 10 0a5 6 0 1 0-10 0Z',soft:'M-5 14Q0 16 5 14'};
+let face='happy';
+const age=()=>{let a=0;AT.forEach((n,i)=>{if((S.visits||0)>=n)a=i});return a};
+const buddy=()=>{const A=age();return`<path d="M-42 6Q-60 10-58 24" stroke="#6d8a2b" stroke-width="9" stroke-linecap="round" fill="none"/><path class="arm" d="M42 6Q60 10 58 24" stroke="#6d8a2b" stroke-width="9" stroke-linecap="round" fill="none"/><path d="${spike(47,44,19,THORN[A])}" fill="#8aa83a"/><g clip-path="url(#cb)"><path d="M-60 50V10Q0 70 52-34L70 50Z" fill="#6d8a2b"/></g>${thorns('#a9c552',[[-34,-14],[-24,-28],[-8,-34],[10,-34],[27,-25]])}${thorns('#55701f',[[35,-8],[38,10],[29,26],[-36,12]])}
+<ellipse cy="6" rx="31" ry="27" fill="#ffd84d"/><path d="M-31 6a31 27 0 0 0 62 0Q20 24 0 24T-31 6Z" fill="#f5bd27"/>
+<path d="M-4-48Q-6-62 2-68L9-65Q4-58 5-48Z" fill="#7a5530"/><path d="M5-60Q22-76 38-64Q24-50 5-60Z" fill="#3c9a4a"/>
+<g class="${face=='happy'||face=='wow'?'eyes':'eyes'}"><ellipse cx="-12" cy="1" rx="4.2" ry="5.4" fill="#23301a"/><ellipse cx="12" cy="1" rx="4.2" ry="5.4" fill="#23301a"/><circle cx="-10.6" cy="-1.4" r="1.6" fill="#fff"/><circle cx="13.4" cy="-1.4" r="1.6" fill="#fff"/></g>
+<ellipse cx="-21" cy="10" rx="5" ry="3.4" fill="#f0884a"/><ellipse cx="21" cy="10" rx="5" ry="3.4" fill="#f0884a"/>
+<path d="${FACE[face]}" fill="${face=='calm'||face=='soft'?'none':'#8c2f1c'}" stroke="#5b2415" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${A==3?'<path d="M-36 33Q0 54 36 33L33 42Q0 62-33 42Z" fill="#e2572b"/><path d="M14 45l12 20 8-6-9-18Z" fill="#c4431c"/>':A==4?'<g fill="none" stroke="#5a3a1c" stroke-width="2.4"><circle cx="-12" cy="1" r="10"/><circle cx="12" cy="1" r="10"/><path d="M-2 1h4"/></g><path d="M-16 20Q-8 14 0 19Q8 14 16 20Q12 44 0 52Q-12 44-16 20Z" fill="#fff"/><path d="M-6 24Q0 29 6 24" stroke="#5b2415" stroke-width="2.4" fill="none" stroke-linecap="round"/>':''}`};
+function pet(hop){const k=SIZE[age()];$('pet').innerHTML=`<g transform="translate(112 350) scale(${k}) translate(-112 -350)"><ellipse cx="112" cy="352" rx="50" ry="9" fill="#17361f" opacity=".28"/><g class="${hop===1||hop===true?'hop':hop||''}"><g class="bob"><ellipse cx="96" cy="347" rx="12" ry="7" fill="#6d8a2b"/><ellipse cx="128" cy="347" rx="12" ry="7" fill="#6d8a2b"/><g transform="translate(112 301)">${buddy()}</g></g></g></g>${hop=='leaf'?'<g transform="translate(118 250)"><path class="play" d="M0 0Q14-13 32 0Q14 11 0 0Z" fill="#37974a"/></g>':''}`;
+$('gift').innerHTML=S.days[dk(now())]?.gift==1&&day().m!=4?`<ellipse cx="190" cy="351" rx="22" ry="5" fill="#17361f" opacity=".28"/><g class="nod"><path d="M170 322h40l-3 29h-34Z" fill="#e2572b"/><path d="M194 322h16l-3 29h-13Z" fill="#c4431c"/><path d="M185 322h10v29h-10ZM166 316h48v9h-48Z" fill="#ffd23f"/><path d="M190 316Q172 300 176 312Q180 318 190 316Q208 300 204 312Q200 318 190 316Z" fill="#ffd23f"/></g>`:''}
+const fruit=(x,y,s,h='#8aa83a')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2-30h4v-16h-4Z" fill="#7a5530"/><path d="${spike(22,28,13,.2)}" fill="${h}"/><path d="M18-12Q24 14 0 27Q-12 26-18 14Q8 18 18-12Z" fill="#17361f" opacity=".2"/>${thorns('#ffffff55',[[-10,-10],[2,-16],[-4,4],[9,0]])}</g>`;
+function tree(g){const s=stage(g),X=285,Y=318,f=(g-NEED[s])/((NEED[s+1]||NEED[s]+1)-NEED[s]);let h='';
+const leaf=(x,y,r,l=30)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${l/30})" d="M0 0Q14-13 32 0Q14 11 0 0Z" fill="#37974a"/><path transform="translate(${x} ${y}) rotate(${r}) scale(${l/30})" d="M0 0Q14 11 32 0Q14 2 0 0Z" fill="#23713a"/>`;
+h+=`<ellipse cx="${X+8}" cy="${Y+6}" rx="${[30,30,42,70,92,96][s]}" ry="${s>2?12:8}" fill="#17361f" opacity=".24"/><path d="M${X-34} ${Y+7}Q${X}${' '}${Y-17} ${X+34} ${Y+7}Q${X} ${Y+15} ${X-34} ${Y+7}Z" fill="#7a5530"/>`;
+if(s==0)h+=`<path d="M${X-10} ${Y-6}Q${X-8} ${Y-28} ${X+6} ${Y-24}Q${X+16} ${Y-14} ${X+8} ${Y-5}Z" fill="#c78a3f"/><path d="M${X+2} ${Y-25}Q${X+18} ${Y-16} ${X+8} ${Y-5}H${X}Q${X+10} ${Y-14} ${X+2} ${Y-25}Z" fill="#a06a2a"/>`+(f>.3?leaf(X,Y-24,-62,14):'');
+else if(s==1){const H=34+f*16;h+=`<path d="M${X} ${Y-4}Q${X-5} ${Y-H/2} ${X} ${Y-H}" stroke="#4aa551" stroke-width="6" fill="none" stroke-linecap="round"/>`+leaf(X,Y-H,-28,36)+leaf(X,Y-H,-152,36)}
+else if(s==2){const H=82+f*22;h+=`<path d="M${X-5} ${Y-2}Q${X-2} ${Y-H/2} ${X} ${Y-H}Q${X+3} ${Y-H/2} ${X+6} ${Y-2}Z" fill="#8a6138"/>`;for(let i=0;i<5;i++){const y=Y-H*.38-i*H*.155;h+=leaf(X,y,-22-i*7,46-i*4)+leaf(X,y-6,-158+i*7,46-i*4)}}
+else{const k=[0,0,0,.72,.95,1.05][s]+(s<5?f*.12:0),w=11*k,H=120*k;h+=`<path d="M${X-w*1.5} ${Y}Q${X-w*.7} ${Y-H*.5} ${X-w*.6} ${Y-H*1.1}H${X+w*.6}Q${X+w*.8} ${Y-H*.4} ${X+w*1.7} ${Y}Z" fill="#8a6138"/><path d="M${X+1} ${Y}Q${X+3} ${Y-H*.6} ${X+w*.1} ${Y-H*1.1}H${X+w*.6}Q${X+w*.8} ${Y-H*.4} ${X+w*1.7} ${Y}Z" fill="#6a4726"/>`;
+const C=[[-48,-108,40],[46,-112,42],[-26,-152,44],[32,-160,42],[2,-190,36],[0,-122,46]];
+h+=C.map(([x,y,r])=>`<ellipse cx="${X+x*k+5}" cy="${Y+y*k+9}" rx="${r*k*1.12}" ry="${r*k*.86}" fill="#1b5b31"/>`).join('')+C.map(([x,y,r])=>`<ellipse cx="${X+x*k}" cy="${Y+y*k}" rx="${r*k*1.1}" ry="${r*k*.82}" fill="#2f8a45"/>`).join('')+C.slice(0,5).map(([x,y,r])=>`<ellipse cx="${X+x*k-7}" cy="${Y+y*k-9}" rx="${r*k*.68}" ry="${r*k*.42}" fill="#53ab55"/>`).join('');
+if(s==4)for(const[x,y]of[[-60,-88],[-30,-84],[4,-88],[38,-86],[64,-96],[-44,-128],[22,-128],[56,-140],[-8,-160]])h+=[[-5,0],[5,0],[0,-5],[0,5]].map(([a,b])=>`<circle cx="${X+x*k+a}" cy="${Y+y*k+b}" r="5" fill="#fff6d2"/>`).join('')+`<circle cx="${X+x*k}" cy="${Y+y*k}" r="3" fill="#f2b01e"/>`;
+if(s==5){const v=KIND[S.got.length%KIND.length][2];h+=fruit(X-48,Y-62,.82,v)+fruit(X+50,Y-68,.86,v)+fruit(X+14,Y-104,.7,v)}}
+$('tree').innerHTML=`<g class="sway">${h}</g>`}
+function sky(){const h=now().getHours(),n=h<6||h>=19,d=!n&&(h<8||h>=17),c=n?['#12264d','#3d6a86','#24505a','#1f5546','#2a6a3c']:d?['#f59a6b','#ffe3a0','#8fae7c','#6d9a56','#5fa045']:['#62bfe6','#e8f6cd','#9fd0a4','#7dbd72','#69b04a'];
+$('s1').setAttribute('stop-color',c[0]);$('s2').setAttribute('stop-color',c[1]);['h1','h2','h3'].forEach((i,k)=>$(i).setAttribute('fill',c[k+2]));
+$('orb').innerHTML=n?'<circle cx="330" cy="92" r="24" fill="#fff3c4"/><circle cx="341" cy="84" r="21" fill="#1a3158"/>'+[[30,150],[90,60],[180,120],[250,40],[380,150],[-60,90],[450,60],[300,150],[-120,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join(''):`<circle cx="338" cy="${d?168:96}" r="28" fill="#ffd23f"/><g fill="#fff" opacity=".85"><path d="M196 128q4-16 20-12q8-14 24-6q16-2 16 18Z"/><path d="M-70 110q4-16 20-12q8-14 24-6q16-2 16 18Z"/></g>`;
+$('far').innerHTML=`<path d="M22 262h44v26H22Z" fill="${n?'#6b4a34':'#b9793f'}"/><path d="M14 264L44 238L74 264Z" fill="${n?'#7c3326':'#d2502e'}"/><path d="M38 270h12v18H38Z" fill="${n?'#ffd98a':'#6a4726'}"/><path d="M26 288v9M62 288v9" stroke="#6a4726" stroke-width="4"/>`+[[-40,284],[440,274]].map(([x,y])=>`<path d="M${x-2} ${y}h4v14h-4Z" fill="#6a4726"/><circle cx="${x}" cy="${y-6}" r="13" fill="${n?'#1a4a38':'#4c9a4d'}"/>`).join('')+S.got.slice(-8).map((v,i)=>{const[x,y]=[[160,284],[196,280],[232,282],[352,284],[384,280],[138,296],[214,296],[330,292]][i];return`<path d="M${x-3} ${y}h6v18h-6Z" fill="#6a4726"/><ellipse cx="${x}" cy="${y-8}" rx="19" ry="17" fill="${n?'#1f5a3e':'#2f8a45'}"/><ellipse cx="${x-4}" cy="${y-13}" rx="11" ry="7" fill="${n?'#2a6a4a':'#53ab55'}"/><circle cx="${x-8}" cy="${y+3}" r="4" fill="${KIND[v][1]}"/><circle cx="${x+8}" cy="${y+1}" r="4" fill="${KIND[v][1]}"/>`}).join('')+((S.visits||0)>=7?'<path d="M74 258Q105 278 132 256" stroke="#fffbea" stroke-width="1.6" fill="none"/>'+[[80,262],[92,267],[104,268],[116,265]].map(([x,y],i)=>`<path d="M${x} ${y}h9l-4 9Z" fill="${['#e2572b','#ffd23f','#fffbea','#5ab0dc'][i]}"/>`).join(''):'')}
+const mface=(i,q)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path transform="translate(20 20)" d="${spike(16,16,14,.18)}" fill="${MC[i]}"/><circle cx="14" cy="17" r="2.2" fill="#23301a"/><circle cx="26" cy="17" r="2.2" fill="#23301a"/><path d="${['M12 22Q20 33 28 22Z','M13 23Q20 29 27 23','M14 25H26','M14 27Q20 22 26 27','M13 28Q20 20 27 28'][i]}" fill="${i?'none':'#8c2f1c'}" stroke="#23301a" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+/* ---------- state ---------- */
+const now=()=>new Date(Date.now()+(S.off||0)*864e5);
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const stage=g=>{let s=0;NEED.forEach((n,i)=>{if(g>=n)s=i});return s};
+const fresh=()=>{const n=(navigator.language||'').toLowerCase();return{l:/^zh/.test(n)?(/cn|sg|hans/.test(n)?2:1):0,g:0,got:[],jar:[],days:{},off:0,name:'',snd:1,bud:0,asked:0,cb:1,cbAt:'',visits:0,gifts:[],draft:['']}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function day(){const k=dk(now());if(!S.days[k]){const n=Math.round(new Date(k+'T00:00').getTime()/864e5);S.days[k]={m:-1,done:[],gift:0,list:[0,2,4,7].map(i=>POOL[(n+i)%10])}}return S.days[k]}
+let ac;const tone=a=>{if(!S.snd)return;try{ac=ac||new AudioContext();ac.resume();a.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.12,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.5);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.55)})}catch(e){}};
+const say=(m,f)=>{$('say').textContent=Array.isArray(m)?t(m):m;if(f)face=f};
+function grow(p){const a=stage(S.g);S.g=Math.max(0,Math.min(26,S.g+p));if(p>0){$('fx').innerHTML=[0,1,2].map(i=>`<path class="drop" style="animation-delay:${i*.15}s" d="M${262+i*24} 250q9 13 0 18q-9-5 0-18Z" fill="#3aa0e0"/>`).join('');tone(stage(S.g)>a?[523,659,784,1047]:[659,880])}}
+function visit(){const d=day();if(!d.v){d.v=1;S.visits++}return d}
+function finish(id){const d=visit();if(d.done.includes(id))return;d.done.push(id);grow(d.list[0]==id?3:1);if(!d.gift&&d.m!=4)d.gift=1;let a=1;
+if(!d.sp&&S.visits<=7&&d.m<3){d.sp=1;const f=FIRST[S.visits-1];a=f[0];say(f[1],'happy')}else say(stage(S.g)==5?T.ready:rnd(YAY),'happy');draw(a)}
+function greet(){const k=dk(now()),ks=Object.keys(S.days).filter(x=>x<k&&S.days[x].v).sort(),p=ks.at(-1),gap=p?Math.round((new Date(k+'T00:00')-new Date(p+'T00:00'))/864e5):0;
+if(p&&S.days[p].m>3)return say(T.quiet,'calm');if(gap>3)return say(T.back,'happy');
+const st=S.jar.filter(n=>n.s&&n.d<k);if(S.cb&&st.length&&p&&S.days[p].m<3&&(!S.cbAt||(new Date(k+'T00:00')-new Date(S.cbAt+'T00:00'))/864e5>=14)){S.cbAt=k;const x=rnd(st).x;return say(t('cb',{x:x.length>40?x.slice(0,40)+'…':x}),'happy')}
+say(S.visits?rnd(HI):HI[0],'happy')}
+let askNext=false;
+const ask=()=>open(`<h2 id="dh">${t('askT')}</h2><p style="font-size:18px">${t('askP')}</p><div class="row"><button class="go" data-a="askY">${t('askY')}</button><button class="quiet" data-a="askN">${t('askN')}</button></div>`);
+function give(){const d=day();askNext=!S.asked&&S.visits>1&&d.m<3;
+const story=S.visits%3==0&&d.m<3,k=story?'s':'q',B=story?B2:B1,had=S.gifts.filter(g=>g.k==k).length,left=(story?TALE:LINE).map((_,i)=>i).filter(i=>d.m<3||SOFT.includes(i)),on=S.bud&&S.asked,seen=i=>S.gifts.some(g=>g.k==k&&g.i==i);
+/* about one gift in three is Buddhist: every 2nd story, every 4th line */
+const want=on&&(story?had%2==0:had%4==2),un=left.filter(i=>!seen(i)&&(on||i<B));let c=un.filter(i=>(i>=B)==!!want);if(!c.length)c=un;if(!c.length)c=left.filter(i=>on||i<B);
+if(!story&&d.m<3){const l=S.gifts.at(-1),o=l&&l.k=='q'?mood(l.i):-1,ms=[...new Set(c.map(mood))].filter(x=>x!=o);if(ms.length){const w=rnd(ms);c=c.filter(i=>mood(i)==w)}else{const v=un.filter(i=>mood(i)!=o);if(v.length)c=v}}
+const g={k,i:story?c[0]:rnd(c),d:dk(now())};d.gift=2;S.gifts=S.gifts.filter(x=>x.k!=k||x.i!=g.i);S.gifts.push(g);tone([659,784,988]);show(g);draw()}
+const report=()=>{const v=Object.keys(S.days).filter(k=>S.days[k].v).sort(),n=k=>Math.round((new Date(k+'T00:00')-new Date(v[0]+'T00:00'))/864e5)+1;return'Durian Buddy '+['EN','繁','简'][S.l]+' | start '+(v[0]||'-')+' | visits '+v.length+' | days '+(v.map(n).join(',')||'-')+' | gifts '+S.gifts.length+' | wisdom '+(S.asked?(S.bud?'yes':'no'):'-')+(S.off?' | TEST MODE':'')};
+const tag=q=>q[3]?`<small style="display:block;text-align:center;font-size:15px;color:#6b4a1c">${t('wis')} · ${t(q[3])}</small>`:'';
+const show=g=>open(g.k=='q'?`<h2 id="dh">${t('gq')}</h2><div id="paper"><p class="q">${t(LINE[g.i]).replace(/([，。])(?=.)/g,"$1<br>")}</p>${tag(LINE[g.i])}</div><div class="row"><button class="go" data-a="close">${t('gkeep')}</button></div>`:`<h2 id="dh">${t(TALE[g.i][0])}</h2><div id="paper">${t(TALE[g.i][1]).split('|').map(p=>`<p>${p}</p>`).join('')}${TALE[g.i][2]?`<small>${t('src',{x:t(TALE[g.i][2])})}</small>`:''}</div><div class="row"><button class="go" data-a="close">${t('gkeep')}</button></div>`);
+/* ---------- views ---------- */
+const fmt=k=>new Date(k+'T00:00').toLocaleDateString(['en-GB','zh-HK','zh-CN'][S.l],{day:'numeric',month:'short'});
+let exOpen=false,dev=false,taps=0;
+const V={
+today(){const d=day(),row=(id,i)=>{const[,act,a,b]=TASK[id],ok=d.done.includes(id);return`<div class="task ${i?'':'big'} ${ok?'did':''}"><div><b>${t(a)}</b><small>${ok?t('yes'):t(b)}</small></div>${ok?`${act?'':`<button class="oops" data-un="${id}">${t('oops')}</button>`}<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:`<button class="sw" data-sw="${i}" aria-label="${t('swap')}" title="${t('swap')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button><button class="go" data-t="${id}">${t(act?'start':'done')}</button>`}</div>`};
+return`<section><h2>${t('how')}</h2><div class="moods">${MOOD.map((m,i)=>`<button id="m${i}" data-m="${i}" aria-pressed="${d.m==i}">${mface(i)}${t(m)}</button>`).join('')}</div>${d.m==4?`<div id="care"><p style="font-weight:700;margin-bottom:8px">${t('sit')}</p><p>${t('helpP')}</p><button class="go" data-a="help">${t('helpB')}</button>${d.gift!=2?` <button class="quiet" data-a="gift">${t('hear')}</button>`:''}</div>`:''}</section>
+<section><h2>${t('small')}</h2>${row(d.list[0],0)}${d.gift==1&&d.m!=4?`<div class="giftbar"><span>${esc(t('gbar',{b:S.name||t('title')}))}</span><button data-a="gift">${t('gopen')}</button></div>`:''}<details id="ex" ${exOpen?'open':''}><summary>${t('extra')}</summary>${d.list.slice(1).map((id,i)=>row(id,i+1)).join('')}</details></section>
+<section><h2>${t('week')}</h2><div class="week">${[6,5,4,3,2,1,0].map(n=>{const x=now();x.setDate(x.getDate()-n);const e=S.days[dk(x)];return`<div>${x.toLocaleDateString(['en-GB','zh-HK','zh-CN'][S.l],{weekday:S.l?'narrow':'short'})}${e&&e.m>=0?mface(e.m):'<i></i>'}</div>`}).join('')}</div></section>
+<p class="foot">${t('foot')} <button data-a="help">${t('helpB')}</button></p>`},
+jar(){const c=['#ffd23f','#f08a5a','#8fd0c4','#b7d84b','#f6b8c4'];return`<section><h2>${t('jarT')}</h2><svg class="jar" viewBox="0 0 300 250" aria-hidden="true"><ellipse cx="150" cy="236" rx="105" ry="10" fill="#17361f" opacity=".2"/><path d="M62 60Q42 80 42 110V205Q42 234 72 234H228Q258 234 258 205V110Q258 80 238 60Z" fill="#eafaf0" opacity=".8"/>${S.jar.slice(-28).map((_,i)=>{const r=i/7|0,x=62+(i%7)*27+(r%2)*8,y=208-r*32;return`<g transform="rotate(${(i*47)%50-25} ${x+12} ${y+9})"><path d="M${x} ${y}h26v18h-26Z" fill="${c[i%5]}"/><path d="M${x+5} ${y+6}h16M${x+5} ${y+11}h11" stroke="#17361f" stroke-width="1.6" opacity=".5"/></g>`}).join('')}<path d="M58 96Q54 150 60 206" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M60 26H240Q248 26 248 34V54Q248 62 240 62H60Q52 62 52 54V34Q52 26 60 26Z" fill="#b9793f"/><path d="M52 46H248V54Q248 62 240 62H60Q52 62 52 54Z" fill="#8a5528"/></svg>
+${S.jar.length?'':`<p style="text-align:center;margin-bottom:12px">${t('jarE')}</p>`}<div style="display:flex;gap:8px;margin-bottom:16px"><button class="go" style="flex:1" data-a="add">${t('add')}</button>${S.jar.length?`<button class="quiet" style="flex:1" data-a="draw">${t('draw')}</button>`:''}</div>
+${S.jar.length?`<p style="margin-bottom:12px;font-size:15px">${t('starP')}</p>`:''}${S.jar.map((n,i)=>`<div class="note"><p>${esc(n.x)}<small>${esc(fmt(n.d))}</small></p><button class="star" data-st="${i}" aria-pressed="${!!n.s}" aria-label="${t('star')}" title="${t('star')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4L2.8 9.7l6.4-.8Z" fill="${n.s?'#ffb400':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button data-del="${i}">${t('del')}</button></div>`).reverse().join('')}</section>`},
+gifts(){const L=k=>S.gifts.filter(g=>g.k==k).reverse();return`<section><h2>${t('giT')}</h2>${S.gifts.length?'':`<p>${t('giE')}</p>`}</section>${L('s').length?`<section><h2>${t('giS')}</h2>${L('s').map(g=>`<button class="tale" data-g="${g.i}">${t(TALE[g.i][0])}</button>`).join('')}</section>`:''}${L('q').length?`<section><h2>${t('giQ')}</h2>${L('q').map(g=>`<div class="quote">${t(LINE[g.i])}${LINE[g.i][3]?`<small style="display:block;font-size:14px;color:var(--mut)">${t('wis')} · ${t(LINE[g.i][3])}</small>`:''}</div>`).join('')}</section>`:''}`},
+orch(){return`<section><h2>${t('orT')}</h2><p style="margin-bottom:12px">${t('orS')}</p><div class="kinds">${KIND.map((k,i)=>{const n=S.got.filter(x=>x==i).length;return`<div class="${n?'':'no'}">${pod(k)}<b>${t(k[0])}${n>1?' ×'+n:''}</b><small>${n?t(k[3]):t('notyet')}</small></div>`}).join('')}</div></section>`},
+more(){return`<section class="set"><h2 id="mh">${t('more')}</h2><label for="nm">${t('name')}</label><input id="nm" maxlength="14" value="${esc(S.name)}" placeholder="${t('title')}" style="border:0;background:var(--card);border-radius:14px;padding:10px 14px;min-height:46px;width:100%"><button class="quiet" data-a="snd">${t(S.snd?'snd':'mute')}</button><button class="quiet" data-a="budk">${t(S.bud?'bon':'boff')}</button><button class="quiet" data-a="cbk">${t(S.cb?'cbon':'cboff')}</button><button class="quiet" data-a="help">${t('helpB')}</button>${dev?`<button class="quiet" data-a="next">${t('next')}</button>`:''}<button class="quiet" id="rs" data-a="reset">${t('reset')}</button><p class="foot" style="margin-top:6px">${t('keep')} ${t('foot')}</p></section><section><h2>${t('rep')}</h2><p style="margin-bottom:8px">${t('repP')}</p><p style="background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${esc(report())}</p><button class="go" style="width:100%" data-a="copy">${t('copy')}</button></section>`}};
+const pod=k=>`<svg viewBox="-40 -50 80 90" aria-hidden="true"><path d="M-3-34h6v-13h-6Z" fill="#7a5530"/><path d="${spike(29,33,15,.18)}" fill="${k[2]}"/><path d="M0-27Q24-10 15 20Q0 32-15 20Q-24-10 0-27Z" fill="#fdf6dc"/><ellipse cx="-3" cy="-7" rx="10" ry="12" fill="${k[1]}"/><ellipse cx="3" cy="12" rx="11" ry="11" fill="${k[1]}"/><path d="M-9-13q4-6 9-4" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/></svg>`;
+function draw(hop){document.documentElement.lang=['en','zh-Hant','zh-Hans'][S.l];const s=stage(S.g);
+$('ttl').textContent=S.name||t('title');$('ttl').title=t('age',{a:t(AGE[age()]),n:S.visits});$('gt').textContent=(S.visits?t('age',{a:t(AGE[age()]),n:S.visits})+' ｜ ':'')+t(STAGE[s])+(s<5?' · '+t('togo',{n:NEED[s+1]-S.g}):'');$('gb').style.width=(s<5?(S.g-NEED[s])/(NEED[s+1]-NEED[s])*100:100)+'%';
+$('pick').hidden=s<5;$('pick').textContent=t('pick');
+document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==S.l));
+$('nav').innerHTML=['today','gifts','jar','orch','more'].map(v=>`<button data-v="${v}" ${v==view?'aria-current="page"':''}>${t(v)}</button>`).join('');
+const y=$('main').scrollTop;$('main').innerHTML=V[view]();$('main').scrollTop=y;sky();tree(S.g);pet(hop);save()}
+/* ---------- sheets ---------- */
+const open=h=>{$('sh').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
+const closeB=()=>`<button class="quiet" data-a="close">${t('close')}</button>`;
+$('dlg').addEventListener('close',()=>{stop();stop=()=>{};if(askNext){askNext=false;ask()}});
+function timer(steps,id){let i=0,h;const go=()=>{if(i>=steps.length){stop=()=>{};finish(id);$('dlg').close();return}const[f,ms]=steps[i++];f();h=setTimeout(go,ms)};stop=()=>clearTimeout(h);go()}
+const ACT={
+breathe(){open(`<h2 id="dh">${t('brT')}</h2><svg id="br" viewBox="-80 -85 160 150" aria-hidden="true"><g id="bg">${buddy()}</g></svg><p id="cue" aria-live="polite"></p><p id="left"></p><p>${t('brP')}</p><div class="row">${closeB()}</div>`);
+const st=[];for(let r=1;r<=3;r++){st.push([()=>{$('cue').textContent=t('in');$('left').textContent=t('round',{n:r});$('bg').style.cssText='transition:transform 4s ease-in-out;transform:scale(1.22)'},4000],[()=>{$('cue').textContent=t('out');$('bg').style.cssText='transition:transform 6s ease-in-out;transform:scale(.8)'},6000])}
+$('bg').style.transform='scale(.8)';$('bg').getBoundingClientRect();timer(st,'breathe')},
+stretch(){open(`<h2 id="dh">${t('stT')}</h2><svg id="br" viewBox="-80 -85 160 140" aria-hidden="true"><g class="bob">${buddy()}</g></svg><p id="cue" aria-live="polite"></p><p id="left"></p><p>${t('stP')}</p><div class="row">${closeB()}</div>`);
+timer(Array.from({length:60},(_,i)=>[()=>{if(i%15==0)$('cue').textContent=t(POSE[i/15]);$('left').textContent=60-i},1000]),'stretch')},
+good(x=1){open(`<h2 id="dh">${t('gdT')}</h2><p>${t('gdP')}</p><form id="gf">${[0].map(i=>`<input id="g${i}" maxlength="140" autocomplete="off" aria-label="${t('gdH')}" placeholder="${t('gdH')}" value="${esc(S.draft[i])}">`).join('')}<div class="row">${closeB().replace('<button','<button type="button"')}<button class="go">${t('save')}</button></div>${x?`<button type="button" style="width:100%;margin-top:8px;text-decoration:underline" data-a="none">${t('none')}</button>`:''}</form>`)},
+help(){open(`<h2 id="dh">${t('helpT')}</h2><p>${t('helpP')}</p><p>${t('helpE')}</p><p><b>${t('helpH')}</b></p><p><a href="https://findahelpline.com" target="_blank" rel="noopener" style="color:inherit">${t('helpO')}</a></p><div class="row">${closeB()}</div>`)},
+add(){ACT.good(0)},gift(){give()},budk(){S.asked=1;S.bud^=1;draw()},askY(){S.asked=1;S.bud=1;$('dlg').close();draw()},askN(){S.asked=1;S.bud=0;$('dlg').close();draw()},copy(b){const f=()=>{b.textContent=t('copyF')};try{navigator.clipboard.writeText(report()).then(()=>{b.textContent=t('copied')},f)}catch(e){f()}},none(){$('dlg').close();finish('good')},cbk(){S.cb^=1;draw()},
+draw(){const n=rnd(S.jar);open(`<h2 id="dh">${esc(t('mem',{d:fmt(n.d)}))}</h2><p style="font-size:22px;overflow-wrap:anywhere">${esc(n.x)}</p><div class="row">${closeB()}</div>`)},
+close(){$('dlg').close()},
+snd(){S.snd^=1;draw();tone([659])},
+next(){S.off++;day();view='today';exOpen=false;greet();draw(1)},
+reset(b){if(b.dataset.ok){const l=S.l;S=fresh();S.l=l;view='today';face='happy';say(HI[0]);draw(1)}else{b.dataset.ok=1;b.textContent=t('sure')}}};
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const p=e.target.closest('#pet');if(p){face=rnd(['happy','wow','calm']);say(rnd(HI));tone([rnd([523,587,659])]);pet(1);return}
+const b=e.target.closest('button');if(!b){if(e.target.closest('#mh')&&++taps>=5){dev=true;draw();return}if(e.target.closest('#gift')&&day().gift==1&&day().m!=4)give();return}const d=b.dataset;
+if(d.l){S.l=+d.l;say(HI[0]);draw()}
+else if(d.v){view=d.v;$('main').scrollTop=0;draw()}
+else if(d.m){const x=visit(),i=+d.m;if(x.m<0)grow(1);x.m=i;if(i!=4&&!x.gift&&(i==3||x.done.length))x.gift=1;say(rnd(REPLY[i]),i<2?'happy':i==2?'calm':'soft');draw(i<2)}
+else if(d.t){TASK[d.t][1]?ACT[d.t]():finish(d.t)}
+else if(d.un){const x=day();x.done=x.done.filter(i=>i!=d.un);grow(x.list[0]==d.un?-3:-1);draw()}
+else if(d.sw){const x=day(),i=+d.sw;let n=POOL.indexOf(x.list[i]);do n=(n+1)%10;while(x.list.includes(POOL[n]));x.list[i]=POOL[n];draw()}
+else if(d.st){const n=S.jar[+d.st];n.s=n.s?0:1;draw()}
+else if(d.g)show({k:'s',i:+d.g})
+else if(d.del){S.jar.splice(+d.del,1);draw()}
+else if(d.a)ACT[d.a](b);
+else if(b.id=='pick'){const v=S.got.length%KIND.length;S.got.push(v);S.g=0;tone([523,659,784,1047,1319]);open(`<h2 id="dh">${t('got',{v:t(KIND[v][0])})}</h2><div style="width:190px;margin:auto">${pod(KIND[v])}</div><p style="text-align:center">${t(KIND[v][3])}</p><div class="row"><button class="go" data-a="close">${t('again')}</button></div>`);say(HI[2],'happy');draw(1)}});
+document.addEventListener('input',e=>{const i=e.target.id;if(/^g\d$/.test(i))S.draft[+i[1]]=e.target.value;else if(i=='nm'){S.name=e.target.value.trim();$('ttl').textContent=S.name||t('title')}else return;save()});
+document.addEventListener('toggle',e=>{if(e.target.id=='ex')exOpen=e.target.open},true);
+document.addEventListener('submit',e=>{e.preventDefault();const x=S.draft.slice(0,1).map(s=>s.trim()).filter(Boolean);if(!x.length){$('g0').focus();return}const d=dk(now());x.forEach(s=>S.jar.push({x:s,d}));S.draft=[''];$('dlg').close();if(day().list.includes('good')&&!day().done.includes('good'))finish('good');else{say(rnd(YAY),'happy');draw(1)}});
+let last;const roll=()=>{const k=dk(now());if(last&&k!=last&&!$('dlg').open){greet();draw()}last=k;sky()};
+function start(d){if(S)return;let s=d&&d.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign(fresh(),s||{});if(s&&s.visits==null)for(const k in S.days){const x=S.days[k];if(x.m>=0||x.done.length){x.v=1;S.visits++}}
+if(d&&V[d.view])view=d.view;greet();draw();last=dk(now());setInterval(roll,60000);document.addEventListener('visibilitychange',()=>document.hidden||roll())}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,view}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
